@@ -1,0 +1,104 @@
+name: open-la500
+version: 0.1.0
+spec: '0.1'
+kind: ip
+lang: verilog
+identity:
+  slug: open-la500-tapeout-foreign
+  display_name: openLA500
+  summary: Loongson's openLA500, a five-stage LoongArch32 Reduced core with caches and a TLB, taken as a black box.
+  category: processor
+  subcategories:
+  - loongarch
+  ip_family: open-la500
+  integration_profile: []
+  maturity: planned
+contract:
+  version: 1
+  ctrl:
+    shape: none
+    aw: 32
+    dw: 32
+emit:
+- kind: foreign
+  lang: verilog
+  top: core_top
+  # mycpu_top.v 用 mycpu.h 的宏却不 include 它，靠前面的文件带进来
+  unit: single
+  rtl:
+  - { glob: "third_party/open-la500/*.v" }
+  includes: [third_party/open-la500]
+  # 缓存的 SRAM 在 Vivado 里是 IP 核，SIMU 下用 dcache.v 末尾的行为模型
+  defines: [SIMU]
+  clock:
+    port: aclk
+  reset:
+    port: aresetn
+    active: low
+    sync: true
+  ports:
+  - endpoint: mem
+    kind: transaction
+    role: manager
+    profile: axi3
+    map:
+      arid: arid
+      araddr: araddr
+      arlen: arlen
+      arsize: arsize
+      arburst: arburst
+      arlock: arlock
+      arcache: arcache
+      arprot: arprot
+      arvalid: arvalid
+      arready: arready
+      rid: rid
+      rdata: rdata
+      rresp: rresp
+      rlast: rlast
+      rvalid: rvalid
+      rready: rready
+      awid: awid
+      awaddr: awaddr
+      awlen: awlen
+      awsize: awsize
+      awburst: awburst
+      awlock: awlock
+      awcache: awcache
+      awprot: awprot
+      awvalid: awvalid
+      awready: awready
+      wid: wid
+      wdata: wdata
+      wstrb: wstrb
+      wlast: wlast
+      wvalid: wvalid
+      wready: wready
+      bid: bid
+      bresp: bresp
+      bvalid: bvalid
+      bready: bready
+  - endpoint: irq
+    kind: event
+    role: sink
+    map:
+      intrpt: intrpt
+  - endpoint: debug
+    kind: physical
+    type: La500Debug
+    map:
+      wbPc: debug0_wb_pc
+      wbRfWen: debug0_wb_rf_wen
+      wbRfWnum: debug0_wb_rf_wnum
+      wbRfWdata: debug0_wb_rf_wdata
+      wbInst: debug0_wb_inst
+  limits:
+  - TLBNUM 名义上是参数，但 tlbfill 的随机下标写死 5 位（csr.v 的 rand_index），只有 32 对，本版不开放
+  - 缓存 SRAM 用上游的行为模型；流片要换成 ECOS 的 SRAM 宏
+  - 上游仓不带测试台，功能测试在 chiplab 里
+diagnostics:
+  # id_stage.v、if_stage.v 各有先用后声明
+  allow: [slang:UsedBeforeDeclared]
+targets:
+  foreign:
+    driver: foreign
