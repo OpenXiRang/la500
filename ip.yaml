@@ -1,16 +1,16 @@
-name: open-la500
+name: la500
 version: 0.1.0
 spec: '0.3'
 kind: ip
 lang: verilog
 identity:
-  slug: open-la500-tapeout-foreign
+  slug: la500-xirang-foreign
   display_name: openLA500
   summary: Loongson's openLA500, a five-stage LoongArch32 Reduced core with caches and a TLB, taken as a black box.
   category: processor
   subcategories:
   - loongarch
-  ip_family: open-la500
+  ip_family: la500
   integration_profile: []
   maturity: planned
 contract:
